@@ -1,3 +1,4 @@
+.gitignore
 .vs
 .vscode
 *.user
@@ -5,3 +6,4 @@
 # Xcode
 .DS_Store
 xcuserdata/
+.claude

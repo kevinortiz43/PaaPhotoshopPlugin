@@ -6,14 +6,12 @@
 DLLExport MACPASCAL void PluginMain(const int16 selector, FormatRecordPtr formatParamBlock, intptr_t* data, int16* result);
 
 // -----------------------------------------------------------------------
-// Globals (must be extern "C" to match Photoshop SDK declarations)
+// Globals
 // -----------------------------------------------------------------------
-extern "C" {
 SPBasicSuite*    sSPBasic      = nullptr;
 SPPluginRef      gPluginRef    = nullptr;
 FormatRecordPtr  gFormatRecord = nullptr;
 int16*           gResult       = nullptr;
-}
 
 // -----------------------------------------------------------------------
 // Utilities
@@ -54,10 +52,10 @@ static std::string GetWin32ErrorString(DWORD code) {
 // Normal maps (_nohq) in Arma use DXT5nm convention (R=X, G=Y channels).
 // grad_aff writes standard DXT5; the channels are already correct from PS.
 //
-static grad_aff::TypeOfPaX PickPaaTypeClass(bool hasAlpha, bool isGrayscale) {
-    if (isGrayscale)  return grad_aff::TypeOfPaX::AI88;
-    if (hasAlpha)     return grad_aff::TypeOfPaX::DXT5;
-    return grad_aff::TypeOfPaX::DXT1;
+static grad_aff::Paa::TypeOfPaX PickPaaTypeClass(bool hasAlpha, bool isGrayscale) {
+    if (isGrayscale)  return grad_aff::Paa::TypeOfPaX::GRAYwAlpha;
+    if (hasAlpha)     return grad_aff::Paa::TypeOfPaX::DXT5;
+    return grad_aff::Paa::TypeOfPaX::DXT1;
 }
 
 // -----------------------------------------------------------------------
@@ -307,18 +305,18 @@ static void DoReadStart() {
 
     // Check type class for grayscale (AI88) detection
     switch (paa.typeOfPax) {
-    case grad_aff::TypeOfPaX::AI88:
+    case grad_aff::Paa::TypeOfPaX::GRAYwAlpha:
         isGrayscale = true;
         hasAlpha    = true;  // AI88 has 8-bit greyscale + 8-bit alpha
         break;
-    case grad_aff::TypeOfPaX::DXT5:
-    case grad_aff::TypeOfPaX::DXT3:
-    case grad_aff::TypeOfPaX::ARGB4444:
-    case grad_aff::TypeOfPaX::ARGB1555:
-    case grad_aff::TypeOfPaX::ARGB8888:
+    case grad_aff::Paa::TypeOfPaX::DXT5:
+    case grad_aff::Paa::TypeOfPaX::DXT3:
+    case grad_aff::Paa::TypeOfPaX::RGBA4444:
+    case grad_aff::Paa::TypeOfPaX::RGBA5551:
+    case grad_aff::Paa::TypeOfPaX::RGBA8888:
         hasAlpha = true;
         break;
-    case grad_aff::TypeOfPaX::DXT1:
+    case grad_aff::Paa::TypeOfPaX::DXT1:
     default:
         // keep hasAlpha as detected from TAGG
         break;
@@ -378,15 +376,15 @@ static void DoReadContinue() {
         if (tagg.signature == "GGATGALF") hasAlpha = true;
 
     switch (paa.typeOfPax) {
-    case grad_aff::TypeOfPaX::AI88:
+    case grad_aff::Paa::TypeOfPaX::GRAYwAlpha:
         isGrayscale = true;
         hasAlpha    = true;
         break;
-    case grad_aff::TypeOfPaX::DXT5:
-    case grad_aff::TypeOfPaX::DXT3:
-    case grad_aff::TypeOfPaX::ARGB4444:
-    case grad_aff::TypeOfPaX::ARGB1555:
-    case grad_aff::TypeOfPaX::ARGB8888:
+    case grad_aff::Paa::TypeOfPaX::DXT5:
+    case grad_aff::Paa::TypeOfPaX::DXT3:
+    case grad_aff::Paa::TypeOfPaX::RGBA4444:
+    case grad_aff::Paa::TypeOfPaX::RGBA5551:
+    case grad_aff::Paa::TypeOfPaX::RGBA8888:
         hasAlpha = true;
         break;
     default:
