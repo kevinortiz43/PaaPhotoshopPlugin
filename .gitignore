@@ -5,3 +5,5 @@
 # Xcode
 .DS_Store
 xcuserdata/
+.claude
+.gitignore
